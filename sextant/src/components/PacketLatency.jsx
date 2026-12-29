@@ -9,23 +9,20 @@ const PacketLatency = () => {
     const rws = new ReconnectingWebSocket("ws://localhost:55455");
 
     rws.addEventListener("open", () => {
-      console.log("Connected to WebSocket server");
+      setError(null);
     });
 
     rws.addEventListener("message", (event) => {
-      try {
-        const packetTimestamp = Number(event.data);
-        const currentTime = Date.now();
-        const calculatedLatency = currentTime - packetTimestamp;
-
-        setLatency(calculatedLatency);
-      } catch (e) {
-        console.error("Failed to process WebSocket message:", e);
-      }
+      if (typeof event.data !== "string" || !event.data.trim()) return;
+      const sent = Number(event.data);
+      if (!Number.isSafeInteger(sent) || sent < 0) return;
+      setError(null);
+      setLatency(Date.now() - sent);
     });
 
     rws.addEventListener("error", (err) => {
       console.error("WebSocket error:", err);
+      setLatency(null);
       setError("WebSocket connection failed");
     });
 
